@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LEARNMAP</title>
+<style>
+:root{--bg:#f7f7f4;--surface:#fff;--ink:#17191c;--muted:#6b7078;--line:#e6e6e0;--accent:#0f766e;--accent-ink:#fff;--good:#15803d;--warn:#b45309;--bad:#b91c1c;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0e1214;--surface:#161b1e;--ink:#eceee9;--muted:#98a0a6;--line:#262d31;--accent:#2dd4bf;--accent-ink:#0e1214;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1214;--surface:#161b1e;--ink:#eceee9;--muted:#98a0a6;--line:#262d31;--accent:#2dd4bf;--accent-ink:#0e1214;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top,0px) 16px 0}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
+.logo{font-weight:800;letter-spacing:.08em}
+.logo span{color:var(--accent)}
+.grow{flex:1}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{background:transparent;color:var(--muted);border-radius:0;padding:10px 12px;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:22px 16px 70px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2,.card h3{margin:0 0 8px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.muted{color:var(--muted)}
+.hero{padding:40px 8px 24px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+.hero p{font-size:18px;color:var(--muted);max-width:640px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:7px 12px;border-radius:99px;font-weight:500}
+.chip.on{border-color:var(--accent);color:var(--accent);background:transparent}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);margin:8px 0;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);color:var(--good)}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.fb{padding:14px;border-radius:12px;margin-top:12px;background:var(--bg);border:1px solid var(--line)}
+.bar-track{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar-fill{height:100%;background:var(--accent);transition:width .5s}
+.stat{font-size:30px;font-weight:750}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
+.tag.g{color:var(--good);border-color:var(--good)}
+.tag.w{color:var(--warn);border-color:var(--warn)}
+.tag.b{color:var(--bad);border-color:var(--bad)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task input{width:auto;margin-top:4px}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.notice{font-size:13px;color:var(--muted);border-left:3px solid var(--warn);padding:6px 10px;margin-top:12px}
+.week{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">LEARN<span>MAP</span></div>
+    <div class="grow"></div>
+    <button class="ghost" id="themeBtn">Theme</button>
+    <button class="ghost hide" id="logoutBtn">Reset</button>
+  </div>
+  <nav id="nav" class="hide">
+    <button data-v="dash" class="on">Roadmap</button>
+    <button data-v="practice">Practice</button>
+    <button data-v="weak">Weakness report</button>
+    <button data-v="progress">Progress</button>
+  </nav>
+</header>
+<main>
+
+<!-- LANDING -->
+<section id="v-landing" class="view on">
+  <div class="hero">
+    <h1>Stop learning randomly.<br>Start learning intelligently.</h1>
+    <p>LEARNMAP finds your weakest English skills, builds a roadmap around your goals, and adjusts it as you improve.</p>
+    <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap">
+      <button id="startBtn">Start my learning map</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Find your gaps</h3><p class="muted">A short check across grammar, vocabulary and reading shows where to focus first.</p></div>
+    <div class="card"><h3>A roadmap that is yours</h3><p class="muted">Weekly goals and daily tasks come from your results and your reason for learning.</p></div>
+    <div class="card"><h3>Mistakes that become practice</h3><p class="muted">Repeated errors are grouped into a weakness report, with a clear explanation and a corrected example.</p></div>
+  </div>
+  <div class="notice">This is an MVP. The checks and feedback use rules, not a live AI model. Writing, speaking and listening are not assessed yet.</div>
+</section>
+
+<!-- ONBOARDING + ASSESSMENT -->
+<section id="v-onboard" class="view">
+  <div class="card" id="obStep1">
+    <h2>Tell us about you</h2>
+    <label>Your name</label><input id="obName" placeholder="First name">
+    <label>What do you want to achieve? (pick any)</label>
+    <div class="chips" id="goalChips"></div>
+    <div style="margin-top:18px"><button id="obNext">Continue to level check</button></div>
+  </div>
+  <div class="card hide" id="obStep2">
+    <h2>Quick level check</h2>
+    <p class="muted">14 questions, about 5 minutes. Answer as well as you can; it is fine to be unsure.</p>
+    <div id="assessBody"></div>
+  </div>
+</section>
+
+<!-- ROADMAP / DASHBOARD -->
+<section id="v-dash" class="view">
+  <div id="dashBody"></div>
+</section>
+
+<!-- PRACTICE -->
+<section id="v-practice" class="view">
+  <div class="card">
+    <h2>Practice</h2>
+    <p class="muted">Questions are chosen from your weakest skill first. Every wrong answer is saved to your weakness report.</p>
+    <div id="practiceBody"></div>
+  </div>
+</section>
+
+<!-- WEAKNESS -->
+<section id="v-weak" class="view">
+  <div class="card"><h2>Weakness report</h2><p class="muted">Patterns from your mistakes. A pattern is marked mastered after three correct answers in a row.</p>
+  <div id="weakBody"></div></div>
+</section>
+
+<!-- PROGRESS -->
+<section id="v-progress" class="view">
+  <div id="progBody"></div>
+</section>
+</main>
+
+<script>
+const KEY='learnmap.mvp.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SKILLS={grammar:'Grammar',vocab:'Vocabulary',reading:'Reading'};
+const GOALS=['Improve everyday English','Prepare for IELTS','Prepare for university','Improve academic English','Improve speaking confidence','Prepare for job interviews','Reach B2 or C1','Improve all English skills'];
+
+const Q=[
+{s:'grammar',t:'present-perfect-vs-past',q:'I ___ to Samarkand twice this year.',o:['have been','was','went'],a:0,e:'Use present perfect (have + past participle) for experiences up to now when no finished past time is given.',ex:'I have been to Samarkand twice this year.'},
+{s:'grammar',t:'present-perfect-vs-past',q:'She ___ her homework yesterday.',o:['has finished','finished','finishing'],a:1,e:'"Yesterday" is a finished time, so use past simple.',ex:'She finished her homework yesterday.'},
+{s:'grammar',t:'third-person-s',q:'He ___ English every morning.',o:['study','studies','studying'],a:1,e:'In the third-person singular present, add -s to the verb.',ex:'He studies English every morning.'},
+{s:'grammar',t:'articles',q:'I bought ___ umbrella because it was raining.',o:['a','an','the'],a:1,e:'Use "an" before a vowel sound.',ex:'an umbrella, an hour'},
+{s:'grammar',t:'conditionals',q:'If it rains tomorrow, we ___ at home.',o:['stay','will stay','stayed'],a:1,e:'First conditional: if + present simple, will + base verb.',ex:'If it rains, we will stay at home.'},
+{s:'grammar',t:'prepositions-time',q:'The meeting is ___ Monday.',o:['in','on','at'],a:1,e:'Use "on" with days of the week.',ex:'on Monday, on Friday'},
+{s:'vocab',t:'vocab-in-context',q:'The lesson was so ___ that everyone stayed focused. (interesting, holding attention)',o:['tedious','engaging','hostile'],a:1,e:'"Engaging" means interesting and holding attention.',ex:'an engaging teacher'},
+{s:'vocab',t:'vocab-in-context',q:'Please ___ your essay before you submit it. (read carefully for mistakes)',o:['proofread','ignore','delete'],a:0,e:'"Proofread" means read carefully to find and correct mistakes.',ex:'proofread your essay'},
+{s:'vocab',t:'vocab-in-context',q:'The bus was so ___ that we could barely move. (full of people)',o:['spacious','crowded','quiet'],a:1,e:'"Crowded" means full of people.',ex:'a crowded bus'},
+{s:'vocab',t:'vocab-in-context',q:'She is ___ at explaining hard ideas simply. (good at something)',o:['skilled','careless','reluctant'],a:0,e:'"Skilled" means good at something because of training or practice.',ex:'a skilled teacher'},
+{s:'grammar',t:'present-perfect-vs-past',q:'We ___ this film before, so let\'s watch something new.',o:['saw','have seen','see'],a:1,e:'"Before" with no finished time points to present perfect.',ex:'We have seen this film before.'},
+{s:'grammar',t:'conditionals',q:'If I ___ more time, I would learn the guitar.',o:['have','had','will have'],a:1,e:'Second conditional: if + past simple, would + base verb.',ex:'If I had more time, I would learn the guitar.'},
+{s:'reading',t:'reading-main-idea',q:'Passage: "Maya moved to Tashkent in May. She teaches English at a language centre and enjoys her new students." What does Maya do?',o:['She studies medicine','She teaches English','She runs a bakery'],a:1,e:'The text says she teaches English at a language centre.',ex:'Look for the sentence about work.'},
+{s:'reading',t:'reading-detail',q:'Passage: "The library closes at 6 pm on weekdays but stays open until noon on Saturdays." When does it close on Saturday?',o:['6 pm','Noon','It stays open all day'],a:1,e:'The passage says it stays open until noon on Saturdays.',ex:'Find the word "Saturdays" and read the time next to it.'}
+];
+const TAGS={};Q.forEach(x=>TAGS[x.t]=x);
+const TAG_LABEL={'present-perfect-vs-past':'Present perfect vs past simple','third-person-s':'Third-person -s','articles':'Articles (a / an / the)','conditionals':'Conditionals','prepositions-time':'Prepositions of time','vocab-in-context':'Vocabulary in context','reading-main-idea':'Reading: main idea','reading-detail':'Reading: details'};
+
+let D={name:'',goals:[],assess:null,history:[],attempts:{},tasks:{},streakDays:[],onboarded:false,theme:'light'};
+try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+const touch=()=>{if(!D.streakDays.includes(today())){D.streakDays.push(today());save();}};
+document.documentElement.dataset.theme=D.theme;
+
+/* ---------- navigation ---------- */
+function go(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='dash')renderDash();if(v==='practice')renderPractice();if(v==='weak')renderWeak();if(v==='progress')renderProg();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#themeBtn').onclick=()=>{D.theme=D.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=D.theme;save();};
+$('#logoutBtn').onclick=()=>{if(confirm('Reset all LEARNMAP data in this browser?')){localStorage.removeItem(KEY);location.reload();}};
+$('#startBtn').onclick=()=>{ if(D.onboarded)go('dash'); else go('onboard'); };
+function setApp(on){$('#nav').classList.toggle('hide',!on);$('#logoutBtn').classList.toggle('hide',!on);}
+if(D.onboarded){setApp(true);go('dash');}
+
+/* ---------- onboarding ---------- */
+let picked=new Set();
+$('#goalChips').innerHTML=GOALS.map(g=>`<button class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+$('#goalChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const g=b.dataset.g;picked.has(g)?picked.delete(g):picked.add(g);b.classList.toggle('on');};
+$('#obNext').onclick=()=>{
+  if(!$('#obName').value.trim()){alert('Please enter your name.');return;}
+  if(!picked.size){alert('Pick at least one goal.');return;}
+  D.name=$('#obName').value.trim();D.goals=[...picked];save();
+  $('#obStep1').classList.add('hide');$('#obStep2').classList.remove('hide');renderAssess();
+};
+
+/* ---------- assessment ---------- */
+let ansA=[];let qi=0;
+function renderAssess(){
+  qi=0;ansA=[];showAQ();
+}
+function showAQ(){
+  const x=Q[qi];
+  $('#assessBody').innerHTML=`<div class="muted">Question ${qi+1} of ${Q.length} · ${SKILLS[x.s]}</div>
+   <h3 style="margin:8px 0 4px">${esc(x.q)}</h3>
+   ${x.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}`;
+  document.querySelectorAll('#assessBody .opt').forEach(b=>b.onclick=()=>{
+    ansA.push({t:x.t,s:x.s,ok:+b.dataset.i===x.a});
+    qi++;
+    if(qi<Q.length)showAQ();else finishAssess();
+  });
+}
+function finishAssess(){
+  const res={};
+  for(const s of Object.keys(SKILLS)){
+    const a=ansA.filter(x=>x.s===s);
+    res[s]={pct:Math.round(a.filter(x=>x.ok).length/a.length*100),n:a.length};
+  }
+  D.assess={date:today(),res,missed:ansA.filter(x=>!x.ok).map(x=>x.t)};
+  D.history.push(D.assess);
+  D.onboarded=true;touch();save();setApp(true);
+  $('#assessBody').innerHTML=`<h3>Your first map is ready</h3><p class="muted">Based on 14 questions. This is a rough estimate, not an official CEFR or IELTS score.</p>`;
+  setTimeout(()=>go('dash'),900);
+}
+
+/* ---------- roadmap ---------- */
+function band(p){return p>=80?['Strong','g']:p>=50?['Developing','w']:['Needs focus','b'];}
+function plan(){
+  const r=D.assess.res;
+  const order=Object.keys(SKILLS).sort((a,b)=>r[a].pct-r[b].pct);
+  const goals=D.goals;
+  const extras=[];
+  if(goals.includes('Prepare for IELTS'))extras.push('Write one short IELTS-style paragraph each week and check it against the model answer.');
+  if(goals.includes('Prepare for job interviews')||goals.includes('Improve speaking confidence'))extras.push('Speak aloud for 5 minutes a day: answer one common interview or everyday question and record yourself.');
+  if(goals.includes('Prepare for university')||goals.includes('Improve academic English'))extras.push('Read one academic paragraph daily and note three linking words.');
+  const f=order[0],s2=order[1];
+  return {order,weeks:[
+    {n:1,title:`Focus: ${SKILLS[f]}`,items:[`Practise ${SKILLS[f].toLowerCase()} for 10 minutes a day`,`Review your top weakness pattern`]},
+    {n:2,title:`Focus: ${SKILLS[s2]} + ${SKILLS[f]}`,items:[`Alternate ${SKILLS[s2].toLowerCase()} and ${SKILLS[f].toLowerCase()} practice`,`Learn 5 new words a day in context`]},
+    {n:3,title:'Mixed practice',items:['Full mixed practice set, 15 questions','Redo questions from your weakness report']},
+    {n:4,title:'Checkpoint',items:['Retake the level check','Compare results with your first map']}
+  ],daily:[`Practice: ${SKILLS[f]} (10 min)`,'Vocabulary: 5 words used in your own sentences',...(extras.length?[extras[0]]:['Reread one short text and list the main idea'])]};
+}
+function taskKey(i){return `${today()}-${i}`}
+function renderDash(){
+  if(!D.assess){$('#dashBody').innerHTML='<div class="card muted">Complete the level check to see your roadmap.</div>';return;}
+  const p=plan();const r=D.assess.res;
+  const doneToday=p.daily.filter((_,i)=>D.tasks[taskKey(i)]).length;
+  $('#dashBody').innerHTML=`
+   <div class="card"><h2>Hi ${esc(D.name)}, here is your map</h2>
+     <div class="muted">Goals: ${D.goals.map(esc).join(', ')}</div>
+     <div style="margin-top:14px" class="grid">
+      ${Object.keys(SKILLS).map(s=>{const b=band(r[s].pct);return `<div><div><strong>${SKILLS[s]}</strong> <span class="tag ${b[1]}">${b[0]}</span></div><div class="bar-track"><div class="bar-fill" style="width:${r[s].pct}%"></div></div><div class="muted">${r[s].pct}% correct in check</div></div>`}).join('')}
+      <div><div><strong>Writing, speaking, listening</strong></div><div class="muted" style="margin-top:6px">Not assessed in this MVP.</div></div>
+     </div>
+   </div>
+   <div class="grid">
+    <div class="card"><h3>Today <span class="muted">${doneToday}/${p.daily.length}</span></h3>
+      ${p.daily.map((t,i)=>`<label class="task ${D.tasks[taskKey(i)]?'done':''}" style="margin:0"><input type="checkbox" data-k="${taskKey(i)}" ${D.tasks[taskKey(i)]?'checked':''}><span>${esc(t)}</span></label>`).join('')}
+    </div>
+    <div class="card"><h3>Your 4-week path</h3>
+      ${p.weeks.map(w=>`<div class="week" style="margin-bottom:10px"><strong>Week ${w.n}: ${esc(w.title)}</strong><ul style="margin:6px 0 0;padding-left:18px">${w.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
+    </div>
+   </div>`;
+  document.querySelectorAll('#dashBody input[type=checkbox]').forEach(c=>c.onchange=()=>{D.tasks[c.dataset.k]=c.checked;touch();save();renderDash();});
+}
+
+/* ---------- practice ---------- */
+function nextQ(){
+  const p=plan();
+  const skill=p.order[(D.attempts._turn||0)%3];
+  D.attempts._turn=(D.attempts._turn||0)+1;
+  const pool=Q.filter(x=>x.s===skill);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+let cur=null,answered=false;
+function renderPractice(){
+  if(!D.assess){$('#practiceBody').innerHTML='<p class="muted">Complete the level check first.</p>';return;}
+  cur=nextQ();answered=false;
+  $('#practiceBody').innerHTML=`<div class="muted">${SKILLS[cur.s]} · ${esc(TAG_LABEL[cur.t]||cur.t)}</div>
+   <h3 style="margin:8px 0 4px">${esc(cur.q)}</h3>
+   ${cur.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+   <div id="pfb"></div>`;
+  document.querySelectorAll('#practiceBody .opt').forEach(b=>b.onclick=()=>{
+    if(answered)return;answered=true;
+    const i=+b.dataset.i,ok=i===cur.a;
+    record(cur.t,ok);
+    document.querySelectorAll('#practiceBody .opt').forEach((x,j)=>{x.disabled=true;if(j===cur.a)x.classList.add('right');else if(j===i)x.classList.add('wrong');});
+    $('#pfb').innerHTML=`<div class="fb"><strong style="color:var(--${ok?'good':'bad'})">${ok?'Correct':'Not quite'}</strong>
+      <p style="margin:6px 0">${esc(cur.e)}</p><div class="muted">Example: ${esc(cur.ex)}</div>
+      <button id="nextP" style="margin-top:10px">Next question</button></div>`;
+    $('#nextP').onclick=renderPractice;
+  });
+}
+function record(tag,ok){
+  touch();
+  const a=D.attempts[tag]||(D.attempts[tag]={miss:0,streak:0,total:0});
+  a.total++;
+  if(ok){a.streak++;}else{a.miss++;a.streak=0;}
+  D.history.push({practice:tag,ok,at:Date.now()});
+  save();
+}
+
+/* ---------- weakness report ---------- */
+function renderWeak(){
+  const items=Object.entries(D.attempts).filter(([k])=>k!=='_turn'&&D.attempts[k].miss>0);
+  if(!items.length){$('#weakBody').innerHTML='<p class="muted">No weak patterns yet. Practise to build your report.</p>';return;}
+  $('#weakBody').innerHTML=items.map(([tag,a])=>{
+    const mastered=a.streak>=3;const x=TAGS[tag];
+    return `<div class="week" style="margin-bottom:12px">
+      <div><strong>${esc(TAG_LABEL[tag]||tag)}</strong> <span class="tag ${mastered?'g':'b'}">${mastered?'mastered':'still practising'}</span>
+      <span class="tag">${a.miss} miss${a.miss>1?'es':''}</span></div>
+      ${x?`<div style="margin-top:6px">${esc(x.e)}</div><div class="muted">Example: ${esc(x.ex)}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- progress ---------- */
+function renderProg(){
+  const pr=D.history.filter(h=>h.practice);
+  const total=pr.length, correct=pr.filter(h=>h.ok).length;
+  const acc=total?Math.round(correct/total*100):null;
+  let streak=0;const d=new Date();
+  for(let i=0;i<365;i++){const k=new Date(d-i*864e5).toISOString().slice(0,10);if(D.streakDays.includes(k))streak++;else if(i>0)break;}
+  const checks=D.history.filter(h=>h.res);
+  $('#progBody').innerHTML=`
+   <div class="grid">
+    <div class="card"><h3>Practice answers</h3><div class="stat">${total}</div><div class="muted">${acc===null?'No practice yet':acc+'% correct'}</div></div>
+    <div class="card"><h3>Learning streak</h3><div class="stat">${streak}</div><div class="muted">consecutive active days</div></div>
+    <div class="card"><h3>Level checks taken</h3><div class="stat">${D.history.filter(h=>h.res||h.missed).length}</div><div class="muted">${D.assess?'Latest: '+esc(D.assess.date):'None yet'}</div></div>
+   </div>
+   <div class="card"><h3>Check history</h3>
+    ${D.history.filter(h=>h.missed).map(h=>`<div class="task"><span>${esc(h.date)}</span><span class="muted">${Object.keys(SKILLS).map(s=>SKILLS[s]+' '+h.res[s].pct+'%').join(' · ')}</span></div>`).join('')||'<div class="muted">No checks yet.</div>'}
+   </div>
+   <div class="notice">Progress shows what you did in this browser. Skill scores come from short rule-based checks, not an official level.</div>`;
+}
+</script>
+</body>
+</html>
